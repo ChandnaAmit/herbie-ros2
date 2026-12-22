@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "autonomy-herbie-data"
+version = "0.1.0"
+description = "Turn Herbie field runs into sidewalk training data and model scorecards"
+license = {text = "AGPL-3.0-only"}
+requires-python = ">=3.10"
+# numpy is left unpinned here; on the Jetson it stays at 1.26.4 (cv_bridge).
+dependencies = ["mcap>=1.1", "mcap-ros2-support>=0.5", "numpy", "opencv-python-headless", "PyYAML"]
+
+[project.optional-dependencies]
+model = ["ultralytics>=8.4.52"]    # prelabel and score
+test = ["pytest"]
+
+[project.scripts]
+autonomy-herbie-data = "autonomy_herbie_data.cli:main"
+
+[tool.setuptools]
+packages = ["autonomy_herbie_data"]
+
+[tool.setuptools.package-data]
+autonomy_herbie_data = ["default_config.yaml"]

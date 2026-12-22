@@ -1,0 +1,82 @@
+# autonomy_herbie_data defaults. Copy this file, change what you need, and pass it with
+# --config. Every key can be left out of your copy; missing keys keep these values.
+# Paths may start with ~. Nothing here is a date: runs are found by folder name
+# and identified by their bag's own data.
+
+runs_dir: ~/herbie_runs          # one folder per run, each with bag/*.mcap
+data_dir: ~/herbie_data          # outputs go to <data_dir>/<run folder name>/
+min_free_gb: 5                   # refuse to write when the data disk has less free space
+
+# Model for prelabel and score. On the Jetson the TensorRT engine (it loads
+# only inside ~/venvs/herbie or a venv that sees it); on a desktop the .pt.
+model: ~/herbie_models/engines/herbie_seg.engine
+model_task: semantic
+imgsz: 640                        # herbie_seg was trained at 640 (seg_train_args.txt)
+device: "0"                       # "0" = first GPU, "cpu" for CPU
+
+# herbie_core (ribbon planner) location. Empty: import it from the Python path,
+# else from <this repo>/src/herbie_core.
+herbie_core_path: ""
+
+topics:
+  color: /herbie/record/color/compressed   # JPEG frames recorded at about 15 Hz
+  mode: /herbie/mode                       # std_msgs/String
+  status: /herbie/status                   # DriveStatus, fallback for the mode
+  path: /herbie/path                       # PathPlan, only in Autonomous
+  mark: /herbie/mark                       # std_msgs/Header, the R1 mark button
+
+image:
+  width: 848                      # the ribbon planner's band masks are built for 848x480
+  height: 480
+
+brightness:
+  roi: [300, 380, 548, 470]       # x0, y0, x1, y1: the trail just in front of the car
+  buckets: [0, 30, 40, 50, 60, 80, 256]   # HSV V bucket edges, [low, high)
+
+vegetation:                       # rough "grass or leaves" colour test for hard negatives
+  roi: [0, 300, 848, 480]         # lower part of the image
+  hue: [8, 45]                    # OpenCV hue (0-179): yellow, brown, dead grass, leaves
+  green_hue: [35, 90]             # live grass
+  min_saturation: 45
+  min_value: 25
+
+analyze:
+  path_match_s: 0.002             # a PathPlan counts only for the exact frame it planned (same camera stamp);
+                                  # a neighbour 33 ms away was judged from a different image
+  mark_window_s: 2.0              # a frame is "near a mark" within this many seconds
+  dedup_size: [64, 36]            # frames are compared at this size, grey
+  dedup_threshold: 2.0            # mean absolute grey difference below this = near-duplicate
+
+select:
+  target: 350
+  min_gap_s: 0.5                  # no two selected frames closer than this
+  seed: 1
+  # Shares of the target. A group with too few frames gives its spare places to "spread".
+  shares:
+    near_failure: 0.45            # band 1 or 2 failed (Autonomous, or any mode if score ran on all frames)
+    worked: 0.12                  # 2 or more good bands
+    hard_negative: 0.15           # lots of grass or leaves in the lower image
+    marks: 0.08                   # near an R1 mark
+    spread: 0.20                  # the rest, spread over the run and the brightness buckets
+  hard_negative_min_vegetation: 0.35
+
+prelabel:
+  gamma: 1.0                      # 1.0 = frames as recorded. >1 brightens before the model (drafts only)
+  polygon_epsilon_px: 1.5         # polygon simplification for YOLO polygon labels
+  min_polygon_area_px: 150        # smaller islands are dropped from polygon labels
+
+score:
+  frames: autonomous              # autonomous | all | selected | labeled
+  usable_min_bands: 2             # AUTONOMOUS_MIN_GOOD_BANDS in herbie_core.autonomous
+  # When to run the data loop (select, prelabel, label, train) after a run: judged
+  # on the Autonomous frames. The current model scores 96.8% usable on the old
+  # validation set, so a run well below that means the model met something new.
+  trigger:
+    min_autonomous_frames: 150    # fewer: too little Autonomous driving to judge
+    usable_pct_below: 80          # overall usable % under this -> run the loop
+    bucket_min_frames: 100        # or any brightness bucket with at least this many frames
+    bucket_usable_pct_below: 50   #    and usable % under this
+
+labels:
+  class_name: drivable_area       # class 0 in herbie_seg; mask pixel value 1
+  cvat_color: [250, 50, 83]       # colour of the class in the CVAT segmentation-mask export

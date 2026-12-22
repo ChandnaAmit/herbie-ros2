@@ -1,0 +1,7 @@
+# Lets the input group read the DualSense's raw Bluetooth reports, so
+# drive_controller can tell a dead link from a stick held still.
+# Install once:
+#   sudo cp src/herbie_nodes/config/99-herbie-dualsense.rules /etc/udev/rules.d/
+#   sudo udevadm control --reload-rules
+#   then switch the controller off and on
+SUBSYSTEM=="hidraw", KERNELS=="0005:054C:0CE6.*", GROUP="input", MODE="0640"

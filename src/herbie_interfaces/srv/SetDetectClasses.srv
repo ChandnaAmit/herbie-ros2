@@ -1,0 +1,5 @@
+string[] classes  # empty = all classes
+bool enable       # run outside follow modes
+---
+bool accepted
+string message

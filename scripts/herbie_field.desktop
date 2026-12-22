@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Herbie Field Run
+Comment=Start every Herbie node and record the run (starts in Idle)
+Exec=/usr/local/bin/corebrum-terminal @REPO@/scripts/herbie_field.sh
+Icon=applications-science
+Terminal=false
+Categories=Utility;

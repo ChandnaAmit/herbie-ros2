@@ -1,0 +1,34 @@
+# Joystick mapping for drive_controller, as the joy node numbers the controller
+# (PlayStation DualSense paired directly over Bluetooth, /dev/input/js0).
+# Measured live against /joy on December 6, 2026. The actions are test10.py's:
+#   left stick up/down: throttle     right stick left/right: steering
+#   Manual = Cross, Autonomous = Square, Person Follow = Triangle,
+#   Locked Follow = Circle
+# The joy node gives up and left as positive. After the invert, stick forward
+# must be positive throttle and stick right must be positive steering.
+# Axes: 0 left X, 1 left Y, 2 right X, 3 L2, 4 R2, 5 right Y, 6-7 d-pad.
+# Buttons: 0 Square, 1 Cross, 2 Circle, 3 Triangle, 4 L1, 5 R1, 6 L2, 7 R2, 12 PS.
+/**:
+  ros__parameters:
+    joy_axis_throttle: 1
+    joy_axis_steer: 2
+    joy_invert_throttle: false
+    joy_invert_steer: true
+    joy_deadzone: 0.08
+    joy_btn_manual: 1
+    joy_btn_autonomous: 0
+    joy_btn_person_follow: 3
+    joy_btn_locked_follow: 2
+    # Field buttons (M5). R1 = mark; hold L2 + R2 for 1 s = stop and close the
+    # recordings. Measured live against /joy on December 18, 2026: R1 5, L2 6,
+    # R2 7, and L2 + R2 together report both.
+    joy_btn_mark: 5
+    joy_btn_stop_a: 6
+    joy_btn_stop_b: 7
+    joy_stop_hold_s: 1.0
+    # L1 (button 4) switches the live HUD window on and off (hud_recorder).
+    joy_btn_hud: 4
+    # Manual holds the motors at 0 when this controller's raw Bluetooth reports
+    # stop. Needs 99-herbie-dualsense.rules installed. "" switches the check off.
+    joy_link_name: "DualSense"
+    joy_link_timeout_s: 0.3

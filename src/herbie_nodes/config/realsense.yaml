@@ -1,0 +1,30 @@
+# realsense2_camera settings: test10.py's camera setup (herbie_autonomy.py
+# lines 1256-1283) as driver parameters. The node runs as /camera/camera, so
+# topics are /camera/camera/color/image_raw and
+# /camera/camera/aligned_depth_to_color/image_raw.
+#
+# Differences from test10.py:
+# - No spatial or temporal filter (owner's decision, M3). test10.py ran both.
+#   The driver filters on one CPU core in the same thread that aligns and
+#   publishes; with every Herbie node running, the filters held aligned
+#   depth to about 12-15 Hz. Without them depth runs at about 27 Hz.
+#   Raw depth is noisier: watch for false hazard flags in M4 and M5.
+# - enable_sync pairs each depth frame with a color frame and gives both the
+#   same stamp, as test10.py's wait_for_frames() did.
+# - No accel: the JetPack 7.2 kernel has no HID sensor hub, so the IMU is
+#   not available.
+/**:
+  ros__parameters:
+    rgb_camera.color_profile: 848x480x30    # COLOR_W x COLOR_H, 30 fps
+    depth_module.depth_profile: 848x480x30  # DEPTH_W x DEPTH_H, 30 fps
+    align_depth.enable: true                # rs.align(rs.stream.color)
+    enable_sync: true
+    spatial_filter.enable: false            # test10.py: rs.spatial_filter()
+    temporal_filter.enable: false           # test10.py: rs.temporal_filter()
+    hole_filling_filter.enable: false       # test10.py had hole = None
+    depth_module.emitter_enabled: 1         # laser on
+    depth_module.laser_power: 90.0          # 25% of the 0-360 mW range
+    enable_infra1: false
+    enable_infra2: false
+    enable_accel: false
+    enable_gyro: false

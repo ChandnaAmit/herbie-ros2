@@ -1,0 +1,22 @@
+# Steering servo calibration and span, in microseconds. The only place these values live.
+# Steering drifts mechanically, so re-measure true straight-ahead and the end
+# stops on the robot (ros2 run herbie_nodes steer_cal) and edit here.
+# drive_controller, hud_recorder and arduino_bridge load this file. The
+# firmware's CENTER_US, MIN_US and MAX_US (firmware/Herbie/Herbie.ino) must
+# match it.
+# "/**" applies the values to whichever node the launch file passes this file to.
+# Measured on the stand on December 6, 2026 with steer_cal, inside the 1100-1700
+# limit that protects the axle linkage: center 1450, left 1225, right 1675.
+# December 19, 2026 (owner, after field run 1): the car pulled right at 1450
+# (about 3 deg/s measured from the video), so center 1425, and both limits
+# moved by 25 so the span stays 225 on each side: left 1200, right 1650.
+# December 19, 2026, bench test in Manual: 1425 still pointed slightly right.
+# test8.py and test9.py used 1400, so center 1400, left 1175, right 1625
+# (span 225 each side; 1175 is 50 past the left stop measured on December 6:
+# check it does not bind).
+/**:
+  ros__parameters:
+    steer_center_us: 1400
+    steer_min_us: 1175
+    steer_max_us: 1625
+    steer_span_us: 225
