@@ -1,6 +1,7 @@
 # Herbie: an outdoor rover on ROS 2
 
-<img width="968" alt="Herbie, a white ride-on car converted into an autonomous rover" src="https://github.com/user-attachments/assets/cd7cc3ad-1d50-4efa-9b65-72a3647de033" />
+<img width="2212" height="1659" alt="Herbie Path Ahead - landscape" src="https://github.com/user-attachments/assets/6dd9a1b1-d9a3-4eae-82f9-586954a43f1a" />
+
 
 Herbie is a kids' ride-on car that I turned into an outdoor robot. It follows
 people, drives paved paths and stops for obstacles using one depth camera. All
